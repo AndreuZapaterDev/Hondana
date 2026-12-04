@@ -2,7 +2,7 @@
 
 App personal para gestionar mi colección de manga. El plan completo está en `PLAN.md`.
 
-**Estado:** fase 1 (colección manual) lista en local, pendiente de visto bueno. De la fase 0 falta conectar Supabase en la nube y publicar.
+**Estado:** fase 3 (reconocimiento de portada y modo ráfaga) lista en local. Falta la clave de Gemini para probarla con portadas reales. De la fase 0 falta conectar Supabase en la nube y publicar.
 
 ## Arrancar
 
@@ -21,9 +21,70 @@ La primera vez descarga las imágenes de Supabase y tarda varios minutos.
 
 En local se entra con `yo@hondana.local`. Para usar otro email, crea un archivo `.env` con `HONDANA_EMAIL=...` y vuelve a arrancar. Ningún correo sale de tu equipo.
 
-El enlace de acceso local solo funciona en el ordenador. La prueba en el móvil se hace con la versión publicada.
+En el ordenador funciona tal cual. Para usarlo desde el móvil antes de publicar, sigue "Probar en el móvil Android".
 
 Para apagarlo: `Ctrl+C` o `docker compose down`. Los datos locales se conservan.
+
+## Probar la fase 3
+
+### 1. Conseguir la clave de Gemini (una vez)
+
+1. Entra en https://aistudio.google.com con tu cuenta de Google y crea una clave de API. El plan gratuito no necesita facturación: no la actives.
+2. Crea el archivo `supabase/functions/.env` con esta línea:
+
+```
+GEMINI_API_KEY=tu_clave
+```
+
+3. Ejecuta `docker compose down` y `docker compose up`.
+
+La clave solo la usa el servidor y el archivo no se sube a GitHub. No la pegues en ningún chat.
+
+En el plan gratuito, Google puede usar lo que se envía para mejorar sus productos. Se envían la foto y los nombres de tus series: fotografía solo portadas.
+
+### 2. Prueba
+
+1. Abre **Escanear** y elige **Portada**.
+2. Fotografía 20 portadas sin código de barras legible. Apunta cuántas series acierta y en qué tomos tienes que corregir el número.
+3. Revisa cada ficha antes de **Guardar y escanear otro**. Lo dudoso sale en ámbar y, si ya tienes ese tomo, se avisa en verde.
+
+Cuando un ISBN no aparece en ninguna fuente, la ficha ofrece **Hacer foto a la portada**: al guardar, el ISBN queda asociado.
+
+El modelo es `gemini-3.5-flash-lite` y se puede cambiar con `GEMINI_MODEL=...` en el mismo archivo. Si falla, el motivo sale en `docker logs supabase_edge_runtime_hondana`.
+
+## Probar la fase 2
+
+1. En **Estanterías**, crea una estantería si no la tienes.
+2. Abre **Escanear** y da permiso a la cámara. Elige la balda en **Guardando en**.
+3. Escanea 10 tomos. Revisa cada ficha y pulsa **Guardar y escanear otro**.
+4. Vuelve a escanear varios: debe salir **YA LO TIENES** con su ubicación.
+
+Si la cámara no lee un código, usa **Subir foto** o **Escribir ISBN**.
+
+### Probar en el móvil Android
+
+La cámara solo funciona en `localhost` o con HTTPS. Con un cable USB, el móvil puede usar el `localhost` del ordenador:
+
+1. En el móvil, activa la depuración USB (opciones de desarrollador) y conéctalo.
+2. En Chrome del ordenador, abre `chrome://inspect/#devices` y entra en **Port forwarding**.
+3. Añade `5173` → `localhost:5173`, `54321` → `localhost:54321` y `54324` → `localhost:54324`, y activa el reenvío.
+4. En Chrome del móvil, abre `http://localhost:5173`, pide el enlace y ábrelo desde `http://localhost:54324`.
+
+El reenvío solo dura mientras la pestaña `chrome://inspect` siga abierta.
+
+## De dónde salen los datos de un ISBN
+
+Una función del servidor (`supabase/functions/buscar-isbn`) consulta Open Library, Google Books y AniList. Los tomos que ya tienes se reconocen sin consultar nada, también sin conexión.
+
+Ninguna fuente conoce todos los tomos españoles: si falta, se rellena a mano y desde entonces se reconoce.
+
+Google Books responde con un error si no se usa clave. La clave es opcional: se crea en Google Cloud (API "Books") y se guarda en `supabase/functions/.env`:
+
+```
+GOOGLE_BOOKS_API_KEY=tu_clave
+```
+
+Después, `docker compose down` y `docker compose up`. No actives ningún servicio de pago para conseguirla.
 
 ## Probar la fase 1
 
@@ -41,7 +102,8 @@ La prueba en modo avión necesita la app instalada, así que se hace con la vers
 - Sin conexión se puede consultar. Para guardar cambios hace falta red.
 - "Lo tengo" incluye los prestados. Los pedidos se cuentan aparte y "lo quiero" cuenta como hueco.
 - Las copias JSON y CSV contienen toda la colección. Antes de importar o borrar se descarga una copia de lo que había.
-- Las portadas son enlaces a una imagen; subir fotos llega con el escaneo.
+- Las portadas son enlaces a una imagen o miniaturas propias (400 px) en un almacén privado de Supabase, con copia en el navegador.
+- Las copias JSON y CSV guardan la referencia a esas miniaturas, no la imagen.
 
 ## Órdenes habituales
 
@@ -67,9 +129,10 @@ docker compose run --rm --no-deps supabase supabase stop --no-backup
 Estos pasos todavía no se han probado contra servicios reales.
 
 1. **Supabase:** crear un proyecto en el plan Free. En la sección de autenticación, desactivar el registro de usuarios nuevos, crear a mano el único usuario y poner la dirección publicada como URL del sitio.
-2. **Cloudflare:** crear la cuenta y un token de API con permiso para editar Workers.
+2. **Vercel:** crear la cuenta en el plan gratuito Hobby (solo uso personal y no comercial) y un token en https://vercel.com/account/tokens. Va en `VERCEL_TOKEN`.
 3. Crear `.env.production.local` a partir de `.env.example`. Las claves no se suben a GitHub. En la app solo va la clave *publishable*, nunca la *secret*.
-4. Publicar:
+4. **Base de datos y función:** aplicar `supabase/migrations/` y desplegar `buscar-isbn` y `reconocer-portada` con la CLI de Supabase, con los secretos `GEMINI_API_KEY` y, si lo usas, `GOOGLE_BOOKS_API_KEY`.
+5. Publicar:
 
 ```sh
 docker compose run --rm --no-deps --env-from-file .env.production.local app npm run deploy
@@ -87,14 +150,16 @@ Supabase local usa claves de ejemplo iguales en todas las instalaciones y sus pu
 | `tests/` | Pruebas automáticas |
 | `supabase/config.jsonc` | Configuración de Supabase local |
 | `supabase/migrations/` | Tablas y reglas de acceso (RLS) |
+| `supabase/functions/` | Funciones del servidor y la lógica que comparten con la app |
 | `docker/` | Contenedor que arranca y detiene Supabase |
-| `wrangler.jsonc` | Publicación en Cloudflare Workers |
+| `vercel.json`, `docker/publicar.sh` | Publicación en Vercel |
 
 ## Pendiente
 
 - Publicar y probar la instalación en el móvil (cierra la fase 0).
 - Tarea programada que evita la pausa de Supabase (necesita el proyecto en la nube y GitHub).
-- Al conectar la nube: aplicar las migraciones de `supabase/migrations/` al proyecto.
+- Al conectar la nube: aplicar las migraciones y desplegar las dos funciones.
 - Sin hacer todavía: foto de estantería, tema claro y reordenar lomos arrastrando.
-- HTTPS para probar la cámara desde el móvil en local: fase 2.
-- Funciones del servidor en local: fase 2, hay que verificarlas con Supabase dentro de Docker.
+- Probar el reconocimiento con portadas reales (hace falta la clave).
+- IA de respaldo cuando se agote Gemini (Workers AI): era opcional y no está hecha.
+- Sin probar en un teléfono: la lectura nativa de Android y la linterna.

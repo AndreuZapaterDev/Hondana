@@ -1,5 +1,7 @@
 import { X } from 'lucide-react'
-import { type ReactNode, useEffect, useId } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
+import { useCollection } from '../data/context'
+import { PHOTO } from '../data/photos'
 import type { Series } from '../domain/types'
 
 /** Hoja inferior en el móvil y ventana centrada en pantallas anchas. */
@@ -70,9 +72,38 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
   )
 }
 
+/** Dirección temporal para enseñar un archivo que está en memoria. */
+export function useObjectUrl(blob: Blob | null | undefined) {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    if (!blob) return setUrl(undefined)
+    const created = URL.createObjectURL(blob)
+    setUrl(created)
+    return () => URL.revokeObjectURL(created)
+  }, [blob])
+  return url
+}
+
+/** Una portada puede ser un enlace o una foto propia del almacén privado. */
+function usePhoto(ref: string | null | undefined) {
+  const { services } = useCollection()
+  const own = ref?.startsWith(PHOTO)
+  const [blob, setBlob] = useState<Blob | null>(null)
+  useEffect(() => {
+    let current = true
+    setBlob(null)
+    if (own) services.photos.load(ref!).then((found) => current && setBlob(found), () => {})
+    return () => {
+      current = false
+    }
+  }, [ref, own, services])
+  const local = useObjectUrl(blob)
+  return own ? local : (ref ?? undefined)
+}
+
 /** Foto de portada o, si no hay, un bloque del color de la serie. */
 export function Cover(props: { series: Series; number?: number | null; url?: string | null; className?: string }) {
-  const url = props.url ?? (props.number == null ? props.series.cover_url : null)
+  const url = usePhoto(props.url ?? (props.number == null ? props.series.cover_url : null))
   return (
     <div
       aria-hidden="true"

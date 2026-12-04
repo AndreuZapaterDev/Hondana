@@ -14,5 +14,7 @@
     "enable_signup": false,
     "enable_anonymous_sign_ins": false,
     "email": { "enabled": true }
-  }
+  },
+  // La función comprueba ella misma que quien llama ha entrado.
+  "functions": { "buscar-isbn": { "verify_jwt": false }, "reconocer-portada": { "verify_jwt": false } }
 }

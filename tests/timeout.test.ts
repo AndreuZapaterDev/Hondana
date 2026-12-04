@@ -17,6 +17,14 @@ describe('tiempo límite de las peticiones', () => {
     await expect(request).rejects.toThrow('cancelado')
   })
 
+  test('el límite puede depender de la dirección', async () => {
+    const limit = (url: string) => (url.includes('lenta') ? 10_000 : 20)
+    await expect(withTimeout(silent, limit)('https://x/rapida')).rejects.toThrow()
+    const slow = withTimeout(silent, limit)('https://x/lenta').then(() => 'resuelta', () => 'rechazada')
+    const wait = new Promise((ok) => setTimeout(() => ok('sigue esperando'), 80))
+    expect(await Promise.race([slow, wait])).toBe('sigue esperando')
+  })
+
   test('una respuesta normal pasa sin cambios', async () => {
     const response = new Response('ok')
     expect(await withTimeout(async () => response, 20)('https://x')).toBe(response)

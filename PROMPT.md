@@ -12,9 +12,9 @@ Reglas:
 - Las claves de API nunca van en el código del navegador: solo en funciones del servidor.
 - Si algo del plan es ambiguo o imposible, pregúntame en vez de inventar.
 - Escribe la interfaz en español.
-- Todo debe funcionar en planes gratuitos sin tarjeta (Cloudflare Pages, Supabase Free, Gemini gratis). No uses ningún servicio de pago.
+- Todo debe funcionar en planes gratuitos sin tarjeta (Vercel Hobby, Supabase Free, Gemini gratis). No uses ningún servicio de pago.
 - Todo el proyecto se crea y se ejecuta dentro de contenedores Docker (ver "Desarrollo dentro de Docker" en PLAN.md). No me pidas instalar Node ni otras herramientas en mi ordenador: solo Docker Desktop.
 - La interfaz debe parecerse lo más posible a las capturas de diseno/capturas/ (móvil y escritorio), siguiendo la "Guía de diseño" del plan. El HTML de diseno/html/ sirve para consultar medidas y colores exactos.
 
-Empieza por la fase 0: dime qué cuentas gratuitas necesito crear (Cloudflare, Supabase, Google AI Studio, GitHub), qué tengo que instalar (solo Docker Desktop) y qué datos tienes que pedirme.
+Empieza por la fase 0: dime qué cuentas gratuitas necesito crear (Vercel, Supabase, Google AI Studio, GitHub), qué tengo que instalar (solo Docker Desktop) y qué datos tienes que pedirme.
 ```

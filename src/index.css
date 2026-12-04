@@ -3,6 +3,7 @@
 /* Colores de la guía de diseño de PLAN.md. */
 @theme {
   --color-bg: #0e0e11;
+  --color-camera: #050507;
   --color-surface: #17171c;
   --color-field: #1a1a20;
   --color-line: #2a2a33;

@@ -1,5 +1,5 @@
 import { LayoutGrid, type LucideIcon, Rows3, ScanBarcode, Search, User } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { useCollection } from '../data/context'
 
 type Item = { to: string; label: string; wideLabel?: string; Icon: LucideIcon }
@@ -11,7 +11,7 @@ const BOTTOM: Item[] = [
   { to: '/estanterias', label: 'Estanterías', Icon: Rows3 },
 ]
 
-// En el menú lateral, el escaneo llegará como botón propio en la fase 2.
+// En el menú lateral, el escaneo es un botón propio.
 const SIDE: Item[] = [
   ...BOTTOM.filter((item) => item.to !== '/escanear'),
   { to: '/perfil', label: 'Perfil y copias', Icon: User },
@@ -52,7 +52,11 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <p className="mt-auto px-2 text-xs text-muted">{synced ? 'Sincronizado' : 'Usando la copia local'}</p>
+        <Link to="/escanear" className="btn-primary mt-auto min-h-12 rounded-xl px-1 text-sm whitespace-nowrap">
+          <ScanBarcode aria-hidden="true" size={18} />
+          Escanear con la webcam
+        </Link>
+        <p className="mt-2 px-2 text-xs text-muted">{synced ? 'Sincronizado' : 'Usando la copia local'}</p>
       </aside>
 
       <main className="min-w-0 flex-1 px-5 pt-7 pb-28 wide:px-10 wide:pt-8 wide:pb-10">

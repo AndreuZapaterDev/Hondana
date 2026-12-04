@@ -8,6 +8,7 @@ import { createClient } from '@supabase/supabase-js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { supabaseServices } from './data/services'
 import { supabaseRemote } from './data/remote'
 import { createStore } from './data/store'
 import { asAuthClient } from './lib/auth'
@@ -27,8 +28,10 @@ function root() {
       </p>
     )
   }
-  const client = createClient(config.url, config.key, { global: { fetch: withTimeout((...args) => fetch(...args)) } })
-  return <App auth={asAuthClient(client)} store={createStore(supabaseRemote(client))} />
+  // Las funciones del servidor esperan a servicios externos, que a veces son lentos; se pueden cancelar.
+  const limit = (url: string) => (url.includes('/functions/v1/') ? 30_000 : 15_000)
+  const client = createClient(config.url, config.key, { global: { fetch: withTimeout((...args) => fetch(...args), limit) } })
+  return <App auth={asAuthClient(client)} store={createStore(supabaseRemote(client))} services={supabaseServices(client)} />
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode>{root()}</StrictMode>)

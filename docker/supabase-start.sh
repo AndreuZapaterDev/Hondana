@@ -2,27 +2,49 @@
 # Arranca Supabase local, crea mi usuario y lo detiene al hacer "docker compose down".
 set -eu
 
+# Supabase monta las funciones por su ruta, así que la CLI debe ver el proyecto
+# en la misma ruta con la que Docker lo conoce. Por eso se ejecuta en un
+# contenedor auxiliar con esa carpeta montada ahí.
+origen=$(docker inspect "$(hostname)" -f '{{range .Mounts}}{{if eq .Destination "/work"}}{{.Source}}{{end}}{{end}}')
+imagen=$(docker inspect "$(hostname)" -f '{{.Config.Image}}')
+case "$origen" in
+  [A-Za-z]:*) # Windows: la unidad C: es /run/desktop/mnt/host/c para Docker Desktop.
+    unidad=$(printf '%s' "$origen" | cut -c1 | tr 'A-Z' 'a-z')
+    origen="/run/desktop/mnt/host/$unidad$(printf '%s' "$origen" | cut -c3- | sed 's|\\|/|g')"
+    ;;
+esac
+
+cli() {
+  docker run --rm \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    -v "$origen:$origen" -w "$origen" \
+    --add-host host.docker.internal:host-gateway \
+    -e SUPABASE_SERVICES_HOSTNAME=host.docker.internal \
+    -e SUPABASE_TELEMETRY_DISABLED=1 \
+    "$imagen" supabase "$@"
+}
+
 parar() {
   echo "Deteniendo Supabase local..."
-  supabase stop
+  cli stop
   exit 0
 }
 trap parar TERM INT
 
 rm -f /tmp/listo
-supabase start --network-id hondana_default --exclude realtime,imgproxy,logflare,vector,supavisor,edge-runtime,studio,postgres-meta >/tmp/start.log 2>&1 || {
+cli start --network-id hondana_default --exclude realtime,imgproxy,logflare,vector,supavisor,studio,postgres-meta >/tmp/start.log 2>&1 || {
   cat /tmp/start.log
   exit 1
 }
 
 # Aplica las migraciones nuevas sin borrar los datos locales.
-supabase migration up --local --network-id hondana_default >/tmp/migrar.log 2>&1 || {
+cli migration up --local --network-id hondana_default >/tmp/migrar.log 2>&1 || {
   cat /tmp/migrar.log
   exit 1
 }
 
 # Claves de la instancia local (solo existen en este contenedor).
-eval "$(supabase status -o env 2>/dev/null | grep -E '^(SECRET_KEY|SERVICE_ROLE_KEY)=')"
+eval "$(cli status -o env 2>/dev/null | grep -E '^(SECRET_KEY|SERVICE_ROLE_KEY)=')"
 
 # Los registros están desactivados: el único usuario se crea aquí.
 codigo=$(curl -s -o /tmp/usuario.json -w '%{http_code}' \

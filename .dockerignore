@@ -4,5 +4,5 @@ dist
 .env.local
 .env.*.local
 supabase/.temp
-.wrangler
+.vercel
 diseno

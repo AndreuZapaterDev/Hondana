@@ -14,7 +14,7 @@ Este plan está pensado para pasárselo entero a una IA de programación (Claude
 
 Quiero una app personal para controlar mi colección de manga, que es muy grande. Debe añadir tomos haciéndoles una foto, sin tener que escribir los datos a mano. La usaré sobre todo desde el móvil y a veces desde el ordenador.
 
-**Nombre de la app: Hondana** (本棚, "estantería" en japonés). Es el nombre que aparece en el icono, en la pantalla de inicio y en la pestaña del navegador. La dirección web gratuita puede ser algo como `hondana.pages.dev`.
+**Nombre de la app: Hondana** (本棚, "estantería" en japonés). Es el nombre que aparece en el icono, en la pantalla de inicio y en la pestaña del navegador. La dirección web gratuita puede ser algo como `hondana.vercel.app`.
 
 **Decidido:**
 
@@ -141,7 +141,7 @@ El móvil nunca habla directamente con la IA ni con las fuentes externas: todo p
 - **Backend:** Supabase: base de datos Postgres, acceso con enlace mágico solo para mi email, almacenamiento de fotos y funciones en el servidor.
 - **Funciones en el servidor:** una para buscar un ISBN en las fuentes externas y otra para reconocer portadas con la IA. Las claves de API solo están ahí.
 - **Seguridad:** reglas de acceso por fila (RLS) activadas, para que nadie más que yo pueda leer ni escribir.
-- **Alojamiento:** Cloudflare Pages, plan gratuito (ver "Todo gratis").
+- **Alojamiento:** Vercel, plan gratuito Hobby, solo para uso personal y no comercial (ver "Todo gratis").
 - **Desarrollo:** todo dentro de Docker (ver la sección siguiente).
 
 **Coste: 0 €.** Todas las piezas usan planes gratuitos sin tarjeta, incluida la IA de visión. No se usa ningún servicio de pago.
@@ -159,7 +159,7 @@ El proyecto se crea y se desarrolla entero dentro de contenedores Docker, para n
 - **Supabase local:** para desarrollar sin tocar los datos reales, se usa Supabase en local, que también funciona con contenedores Docker (`supabase start`). Las migraciones de la base de datos y las funciones del servidor se prueban ahí antes de subirlas.
 - **Prueba en el móvil:** el servidor de desarrollo escucha en la red local (`--host 0.0.0.0`), para abrirlo desde el móvil en la misma wifi. La cámara necesita HTTPS, así que se añade un certificado de desarrollo o un túnel gratuito.
 - **Variables de entorno:** las claves van en un archivo `.env` que no se sube a GitHub. Hay un `.env.example` con los nombres de las variables, sin valores.
-- **Publicación:** el `npm run build` también se hace en Docker, y el resultado se publica en Cloudflare Pages (gratis). En producción no se ejecuta ningún contenedor, porque eso obligaría a pagar un servidor.
+- **Publicación:** el `npm run build` también se hace en Docker, y el resultado se publica en Vercel (gratis). En producción no se ejecuta ningún contenedor, porque eso obligaría a pagar un servidor.
 - **Opcional:** un `Dockerfile` de producción (Nginx sirviendo la carpeta compilada) por si algún día quiero alojarla en mi propio ordenador o servidor.
 
 **A criterio del constructor:** la versión exacta de Node, si se usa un dev container de VS Code además de Docker Compose, y cómo se resuelve el HTTPS en local.
@@ -170,7 +170,7 @@ Toda la app cabe en planes gratuitos y en ninguno de ellos se añade tarjeta, as
 
 | Pieza | Servicio gratuito | Límites que importan | ¿Alcanza? |
 | --- | --- | --- | --- |
-| Web (lo que se instala en el móvil) | Cloudflare Pages | Archivos estáticos ilimitados, 500 despliegues al mes | De sobra |
+| Web (lo que se instala en el móvil) | Vercel Hobby | 100 GB de transferencia al mes; solo uso no comercial | De sobra |
 | Base de datos, acceso y fotos | Supabase, plan Free | 0,5 GB de base de datos, 1 GB de fotos, 5 GB de tráfico. Se pausa tras una semana sin actividad | Sí, con los cuidados de abajo |
 | Funciones del servidor | Supabase Edge Functions | 500.000 llamadas al mes | De sobra |
 | IA de visión (portadas) | API de Gemini, plan gratuito (clave desde Google AI Studio) | Límites por minuto y por día según el modelo, consultables en AI Studio | Sí, para uso personal |
@@ -183,9 +183,9 @@ Toda la app cabe en planes gratuitos y en ninguno de ellos se añade tarjeta, as
 - **Fotos:** guardar solo una miniatura de unos 400 px (unos 40 KB). Así 1 GB da para más de 20.000 portadas. Si Google Books tiene la portada, se guarda su enlace en vez de la foto.
 - **Privacidad de Gemini gratis:** Google solo garantiza que no usa los datos para mejorar sus productos en el plan de pago, así que en el gratuito puede usarlos. Por eso solo se envían fotos de portadas, nunca datos personales.
 - **Cuota de IA agotada:** se muestra un aviso, se ofrece entrada manual o el escaneo del ISBN, y opcionalmente se prueba con Workers AI.
-- **Dirección web:** se usa la gratuita de Cloudflare (algo como `hondana.pages.dev`). No hace falta comprar dominio.
+- **Dirección web:** se usa la gratuita de Vercel (algo como `hondana.vercel.app`). No hace falta comprar dominio.
 
-Fuentes: [Supabase, precios](https://supabase.com/docs/pricing) · [Supabase, pausa de proyectos](https://supabase.com/docs/guides/platform/free-project-pausing) · [Cloudflare Pages, límites](https://developers.cloudflare.com/pages/platform/limits) · [Gemini API, facturación](https://ai.google.dev/gemini-api/docs/billing) · [Workers AI, precios](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+Fuentes: [Supabase, precios](https://supabase.com/docs/pricing) · [Supabase, pausa de proyectos](https://supabase.com/docs/guides/platform/free-project-pausing) · [Vercel, plan Hobby](https://vercel.com/docs/plans/hobby) · [Gemini API, facturación](https://ai.google.dev/gemini-api/docs/billing) · [Workers AI, precios](https://developers.cloudflare.com/workers-ai/platform/pricing/)
 
 ## Pantallas
 

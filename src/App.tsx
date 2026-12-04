@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { Login } from './components/Login'
 import { CollectionProvider } from './data/context'
+import type { Services } from './data/services'
 import type { Store } from './data/store'
 import type { AuthClient } from './lib/auth'
 import { Buscar } from './screens/Buscar'
@@ -15,7 +16,7 @@ import { Serie } from './screens/Serie'
 /** Recuerda que ya entré, para abrir sin conexión aunque la sesión no se pueda renovar. */
 const INSIDE = 'hondana.dentro'
 
-export function App({ auth, store }: { auth: AuthClient; store: Store }) {
+export function App({ auth, store, services }: { auth: AuthClient; store: Store; services: Services }) {
   const [inside, setInside] = useState<boolean | undefined>(() => (localStorage.getItem(INSIDE) ? true : undefined))
   const [hasSession, setHasSession] = useState(false)
 
@@ -35,10 +36,11 @@ export function App({ auth, store }: { auth: AuthClient; store: Store }) {
   async function signOut() {
     await auth.signOut({ scope: 'local' })
     await store.clearLocal()
+    await services.photos.clear()
   }
 
   return (
-    <CollectionProvider store={store} hasSession={hasSession}>
+    <CollectionProvider store={store} services={services} hasSession={hasSession}>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>

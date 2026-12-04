@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { type Collection, emptyCollection, type TableName } from '../domain/types'
+import type { Services } from './services'
 import type { Store } from './store'
 
 interface Toast {
@@ -8,7 +9,7 @@ interface Toast {
   undo?: () => Promise<void>
 }
 
-function useProvider(store: Store, hasSession: boolean) {
+function useProvider(store: Store, services: Services, hasSession: boolean) {
   const data = useLiveQuery(() => store.read(), [store])
   const [synced, setSynced] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -65,19 +66,20 @@ function useProvider(store: Store, hasSession: boolean) {
       loading: data === undefined,
       synced,
       store,
+      services,
       saveWithUndo,
       notify,
       toast,
       dismiss: () => setToast(null),
     }),
-    [data, synced, store, saveWithUndo, notify, toast],
+    [data, synced, store, services, saveWithUndo, notify, toast],
   )
 }
 
 const Context = createContext<ReturnType<typeof useProvider> | null>(null)
 
-export function CollectionProvider(props: { store: Store; hasSession: boolean; children: ReactNode }) {
-  return <Context.Provider value={useProvider(props.store, props.hasSession)}>{props.children}</Context.Provider>
+export function CollectionProvider(props: { store: Store; services: Services; hasSession: boolean; children: ReactNode }) {
+  return <Context.Provider value={useProvider(props.store, props.services, props.hasSession)}>{props.children}</Context.Provider>
 }
 
 export const useCollection = () => useContext(Context)!

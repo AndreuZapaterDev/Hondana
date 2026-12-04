@@ -34,7 +34,8 @@ export default defineConfig({
     watch: process.env.CHOKIDAR_USEPOLLING ? { usePolling: true, interval: 300 } : undefined,
     proxy: {
       // Supabase local (en la misma red de Docker), reenviado al navegador.
-      '/supabase': {
+      // Solo las rutas de la API: /supabase/functions/_shared es código que la app importa.
+      '^/supabase/(auth|rest|storage|functions)/v1/': {
         target: 'http://supabase_kong_hondana:8000',
         rewrite: (path) => path.replace(/^\/supabase/, ''),
       },
