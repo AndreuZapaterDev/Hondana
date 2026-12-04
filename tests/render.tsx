@@ -9,7 +9,7 @@ import { fakeAuth } from './fakeAuth'
 import { fakeRemote } from './fakeRemote'
 
 let n = 0
-const session = { user: { email: 'yo@hondana.local' } }
+const session = { user: { id: 'id-yo@hondana.local', email: 'yo@hondana.local' } }
 
 type Options = {
   data?: Collection
@@ -49,5 +49,5 @@ export function renderApp(options: Options = {}) {
       clear: async () => photos.clear(),
     },
   }
-  return { ...render(<App auth={auth.client} store={store} services={services} />), remote, store, auth, photos, sizes }
+  return { ...render(<App auth={auth.client} store={store} services={services} />), remote, store, services, auth, photos, sizes }
 }

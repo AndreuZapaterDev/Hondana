@@ -10,10 +10,11 @@
     "enabled": true,
     "site_url": "http://localhost:5173",
     "additional_redirect_urls": ["http://127.0.0.1:5173"],
-    // Sin registro público: el único usuario se crea desde el servidor.
-    "enable_signup": false,
+    // Registro abierto: cada cuenta ve solo sus datos (RLS).
+    "enable_signup": true,
+    "minimum_password_length": 8,
     "enable_anonymous_sign_ins": false,
-    "email": { "enabled": true }
+    "email": { "enable_signup": true, "enable_confirmations": false }
   },
   // La función comprueba ella misma que quien llama ha entrado.
   "functions": { "buscar-isbn": { "verify_jwt": false }, "reconocer-portada": { "verify_jwt": false } }

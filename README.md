@@ -17,9 +17,8 @@ La primera vez descarga las imágenes de Supabase y tarda varios minutos.
 | Qué | Dirección |
 | --- | --- |
 | La app | http://localhost:5173 |
-| Correos de prueba (aquí llega el enlace de acceso) | http://localhost:54324 |
 
-En local se entra con `yo@hondana.local`. Para usar otro email, crea un archivo `.env` con `HONDANA_EMAIL=...` y vuelve a arrancar. Ningún correo sale de tu equipo.
+Para entrar, pulsa **¿No tienes cuenta? Crea una** y usa cualquier email con una contraseña de 8 caracteres o más. No se envía ningún correo. Cada cuenta tiene su propia colección.
 
 En el ordenador funciona tal cual. Para usarlo desde el móvil antes de publicar, sigue "Probar en el móvil Android".
 
@@ -67,8 +66,8 @@ La cámara solo funciona en `localhost` o con HTTPS. Con un cable USB, el móvil
 
 1. En el móvil, activa la depuración USB (opciones de desarrollador) y conéctalo.
 2. En Chrome del ordenador, abre `chrome://inspect/#devices` y entra en **Port forwarding**.
-3. Añade `5173` → `localhost:5173`, `54321` → `localhost:54321` y `54324` → `localhost:54324`, y activa el reenvío.
-4. En Chrome del móvil, abre `http://localhost:5173`, pide el enlace y ábrelo desde `http://localhost:54324`.
+3. Añade `5173` → `localhost:5173` y `54321` → `localhost:54321`, y activa el reenvío.
+4. En Chrome del móvil, abre `http://localhost:5173` y entra con tu cuenta.
 
 El reenvío solo dura mientras la pestaña `chrome://inspect` siga abierta.
 
@@ -128,7 +127,9 @@ docker compose run --rm --no-deps supabase supabase stop --no-backup
 
 Estos pasos todavía no se han probado contra servicios reales.
 
-1. **Supabase:** crear un proyecto en el plan Free. En la sección de autenticación, desactivar el registro de usuarios nuevos, crear a mano el único usuario y poner la dirección publicada como URL del sitio.
+1. **Supabase:** crear un proyecto en el plan Free. En **Authentication → Sign In / Providers**, dejar activado "Allow new users to sign up" y desactivar "Confirm email" (el correo gratuito solo llega a los miembros del proyecto). Poner la dirección publicada como URL del sitio.
+
+   El registro es abierto y sin confirmar el correo: no se comprueba que el email sea de quien se registra, no hay recuperación de contraseña y todas las cuentas comparten las cuotas gratuitas.
 2. **Vercel:** crear la cuenta en el plan gratuito Hobby (solo uso personal y no comercial) y un token en https://vercel.com/account/tokens. Va en `VERCEL_TOKEN`.
 3. Crear `.env.production.local` a partir de `.env.example`. Las claves no se suben a GitHub. En la app solo va la clave *publishable*, nunca la *secret*.
 4. **Base de datos y función:** aplicar `supabase/migrations/` y desplegar `buscar-isbn` y `reconocer-portada` con la CLI de Supabase, con los secretos `GEMINI_API_KEY` y, si lo usas, `GOOGLE_BOOKS_API_KEY`.

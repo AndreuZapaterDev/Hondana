@@ -19,13 +19,13 @@ Quiero una app personal para controlar mi colección de manga, que es muy grande
 **Decidido:**
 
 - Es una sola app web instalable en el móvil (PWA): un único código para el móvil y el ordenador, sin publicar nada en las tiendas de apps.
-- Solo la uso yo: un único usuario, sin registro público.
+- Varias cuentas: cualquiera puede registrarse con su email y una contraseña, y cada cuenta tiene su propia colección. (Cambiado el 2026-12-04; antes era un único usuario.)
 - Tiene que resolver dos problemas:
   1. **En la tienda:** saber en menos de 3 segundos si ya tengo un tomo, para no comprarlo repetido.
   2. **En casa:** ver de cada serie qué tomos tengo, cuáles me faltan y en qué estantería están.
 - Mis mangas son sobre todo ediciones en español (Norma, Planeta Cómic, Ivrea, Panini, Milky Way...).
 
-**Fuera de alcance:** red social, compraventa, lector de manga, varios usuarios.
+**Fuera de alcance:** red social, compraventa, lector de manga, compartir colecciones entre cuentas.
 
 **Sería un fracaso aunque funcione si:** añadir un tomo cuesta más de unos segundos, la app guarda tomos equivocados sin que yo lo confirme, o pierdo los datos.
 
@@ -122,7 +122,7 @@ Cada tomo guarda en qué estantería y en qué balda está, y la app dibuja las 
 
 ## Arquitectura y stack técnico
 
-La app es una PWA con copia local de la colección, de modo que la búsqueda en la tienda funciona aunque no haya cobertura. Los datos viven en un backend gestionado y gratuito para un solo usuario.
+La app es una PWA con copia local de la colección, de modo que la búsqueda en la tienda funciona aunque no haya cobertura. Los datos viven en un backend gestionado y gratuito.
 
 ```text
 [Móvil / ordenador (PWA)]                [Supabase (servidor)]                 [Servicios externos]
@@ -138,7 +138,7 @@ El móvil nunca habla directamente con la IA ni con las fuentes externas: todo p
 
 - **Frontend:** React + Vite + TypeScript, Tailwind CSS y `vite-plugin-pwa` (instalable, con icono y funcionamiento sin conexión).
 - **Copia local:** IndexedDB (por ejemplo con Dexie). La búsqueda "¿lo tengo?" consulta siempre la copia local, que se sincroniza al abrir la app y tras cada cambio.
-- **Backend:** Supabase: base de datos Postgres, acceso con enlace mágico solo para mi email, almacenamiento de fotos y funciones en el servidor.
+- **Backend:** Supabase: base de datos Postgres, acceso con email y contraseña, registro abierto, almacenamiento de fotos y funciones en el servidor.
 - **Funciones en el servidor:** una para buscar un ISBN en las fuentes externas y otra para reconocer portadas con la IA. Las claves de API solo están ahí.
 - **Seguridad:** reglas de acceso por fila (RLS) activadas, para que nadie más que yo pueda leer ni escribir.
 - **Alojamiento:** Vercel, plan gratuito Hobby, solo para uso personal y no comercial (ver "Todo gratis").

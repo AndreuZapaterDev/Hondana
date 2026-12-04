@@ -1,14 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+export type Credentials = { email: string; password: string }
+
+type AuthResult = Promise<{ data: { session: unknown }; error: { code?: string; message: string } | null }>
+
 /** La parte del acceso de Supabase que usa la interfaz. */
 export type AuthClient = {
-  onAuthStateChange(callback: (event: string, session: unknown) => void): {
+  onAuthStateChange(callback: (event: string, session: { user: { id: string } } | null) => void): {
     data: { subscription: { unsubscribe(): void } }
   }
-  signInWithOtp(request: {
-    email: string
-    options: { shouldCreateUser: boolean; emailRedirectTo: string }
-  }): Promise<{ error: { code?: string; message: string } | null }>
+  signInWithPassword(credentials: Credentials): AuthResult
+  signUp(credentials: Credentials): AuthResult
   signOut(options?: { scope: 'local' }): Promise<unknown>
 }
 

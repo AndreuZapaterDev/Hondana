@@ -15,6 +15,8 @@ import { Serie } from './screens/Serie'
 
 /** Recuerda que ya entré, para abrir sin conexión aunque la sesión no se pueda renovar. */
 const INSIDE = 'hondana.dentro'
+/** De quién es la copia local. Se conserva aunque la sesión caduque. */
+const ACCOUNT = 'hondana.cuenta'
 
 export function App({ auth, store, services }: { auth: AuthClient; store: Store; services: Services }) {
   const [inside, setInside] = useState<boolean | undefined>(() => (localStorage.getItem(INSIDE) ? true : undefined))
@@ -23,12 +25,20 @@ export function App({ auth, store, services }: { auth: AuthClient; store: Store;
   useEffect(() => {
     const { data } = auth.onAuthStateChange((event, session) => {
       setHasSession(Boolean(session))
-      if (session) localStorage.setItem(INSIDE, '1')
-      else if (event === 'SIGNED_OUT') localStorage.removeItem(INSIDE)
+      if (session) {
+        const previous = localStorage.getItem(ACCOUNT)
+        if (previous && previous !== session.user.id) {
+          // Entra otra persona en este aparato: la copia anterior no es suya.
+          void store.clearLocal()
+          void services.photos.clear()
+        }
+        localStorage.setItem(ACCOUNT, session.user.id)
+        localStorage.setItem(INSIDE, '1')
+      } else if (event === 'SIGNED_OUT') localStorage.removeItem(INSIDE)
       setInside(Boolean(localStorage.getItem(INSIDE)))
     })
     return () => data.subscription.unsubscribe()
-  }, [auth])
+  }, [auth, store, services])
 
   if (inside === undefined) return null
   if (!inside) return <Login auth={auth} />
