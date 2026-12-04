@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Web · Estanterías</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E0E11}
+a{color:#F4F4F5;text-decoration:none}a:hover{color:#fff}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #0E0E11; color: #F4F4F5; font-family: Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 0 1 248px; box-sizing: border-box; padding: 28px 16px; background: #121216; border-right: 1px solid #22222A; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 9px; background: {{accent}}; color: #16120A; display: flex; align-items: center; justify-content: center; font: 700 16px 'Space Grotesk', sans-serif">H</span>
+      <span style="font: 700 19px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Hondana</span>
+    </div>
+    <nav aria-label="Principal" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="Inicio.dc.html" style="height: 44px; padding: 0 12px; border-radius: 10px; color: #C4C4CC; display: flex; align-items: center; gap: 12px; font-size: 14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Inicio</a>
+      <a href="Coleccion.dc.html" style="height: 44px; padding: 0 12px; border-radius: 10px; color: #C4C4CC; display: flex; align-items: center; gap: 12px; font-size: 14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Colección</a>
+      <a href="Estanterias.dc.html" aria-current="page" style="height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(255,178,36,0.12); color: {{accent}}; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 3v18M20 3v18M4 9h16M4 15h16M4 21h16"/></svg>Estanterías</a>
+      <a href="Coleccion.dc.html" style="height: 44px; padding: 0 12px; border-radius: 10px; color: #C4C4CC; display: flex; align-items: center; gap: 12px; font-size: 14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Me faltan<span style="margin-left: auto; font-size: 12px; color: #FF8A6B">214</span></a>
+      <a href="Inicio.dc.html" style="height: 44px; padding: 0 12px; border-radius: 10px; color: #C4C4CC; display: flex; align-items: center; gap: 12px; font-size: 14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Estadísticas</a>
+      <a href="Inicio.dc.html" style="height: 44px; padding: 0 12px; border-radius: 10px; color: #C4C4CC; display: flex; align-items: center; gap: 12px; font-size: 14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>Préstamos<span style="margin-left: auto; font-size: 12px; color: #7C9CFF">3</span></a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+      <button style="height: 48px; border-radius: 12px; border: 0; background: {{accent}}; color: #16120A; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 14px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M14 8v8M17 8v8"/></svg>Escanear con la webcam</button>
+      <p style="margin: 0; padding: 0 8px; font-size: 12px; color: #A1A1AA">Sincronizado con el móvil hace 2 min</p>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 40px; display: flex; flex-direction: column; gap: 22px">
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Estanterías</h1>
+        <p style="margin: 0; font-size: 14px; color: #A1A1AA">3 estanterías · 1 caja · 12 tomos sin ubicar</p>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2A33; background: #17171C; color: #F4F4F5; font: 600 14px Inter, sans-serif; cursor: pointer">Ubicar 12 pendientes</button>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: {{accent}}; color: #16120A; font: 700 14px Inter, sans-serif; cursor: pointer">+ Nueva estantería</button>
+      </div>
+    </header>
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: rgba(255,178,36,0.12); border: 1px solid {{accent}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <p style="margin: 0; font-size: 15px"><strong style="font-weight: 600">Berserk 23</strong> está en la <strong style="font-weight: 600">Estantería 1, balda 2</strong>, fila de delante, posición 23.</p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <nav aria-label="Estanterías" style="flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 8px">
+        <a href="Estanterias.dc.html" aria-current="true" style="padding: 14px; border-radius: 14px; background: #17171C; border: 1.5px solid {{accent}}; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Estantería 1</span><span style="font-size: 12px; color: #A1A1AA">4 baldas · 130 tomos</span></a>
+        <a href="Estanterias.dc.html" style="padding: 14px; border-radius: 14px; background: #17171C; border: 1px solid #2A2A33; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Estantería 2</span><span style="font-size: 12px; color: #A1A1AA">5 baldas · 188 tomos</span></a>
+        <a href="Estanterias.dc.html" style="padding: 14px; border-radius: 14px; background: #17171C; border: 1px solid #2A2A33; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Salón</span><span style="font-size: 12px; color: #A1A1AA">3 baldas · 96 tomos</span></a>
+        <a href="Estanterias.dc.html" style="padding: 14px; border-radius: 14px; background: #17171C; border: 1px solid #2A2A33; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Caja del trastero</span><span style="font-size: 12px; color: #A1A1AA">Caja · 41 tomos</span></a>
+      </nav>
+
+      <section aria-label="Dibujo de la Estantería 1" style="flex: 3 1 420px; min-width: 0; padding: 12px; border-radius: 16px; background: #1B1A1F; border: 1px solid #2E2D35; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{shelves}}" as="sh" hint-placeholder-count="4">
+          <div style="display: flex; align-items: flex-end; gap: 12px; height: 118px; padding: 6px 14px 0; border-radius: 10px; border: {{sh.border}}; background: {{sh.bg}}; box-sizing: border-box; border-bottom: 5px solid #3A3842">
+            <span style="width: 54px; align-self: center; font: 600 13px Inter, sans-serif; color: {{sh.labelInk}}">Balda {{sh.n}}</span>
+            <div style="flex: 1; display: flex; align-items: flex-end; gap: 2px; height: 106px; overflow: hidden">
+              <sc-for list="{{sh.spines}}" as="sp" hint-placeholder-count="30">
+                <div style="width: 7px; flex: none; height: {{sp.h}}px; margin-left: {{sp.gap}}px; border-radius: 2px; background: {{sp.c}}; box-shadow: {{sp.ring}}"></div>
+              </sc-for>
+            </div>
+            <span style="align-self: center; font-size: 12px; color: #A1A1AA">{{sh.count}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <aside aria-label="Balda 2" style="flex: 1 1 260px; max-width: 320px; padding: 18px; border-radius: 16px; background: #17171C; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Balda 2</h2>
+          <div role="group" aria-label="Fila" style="display: flex; padding: 3px; border-radius: 10px; background: #0E0E11; border: 1px solid #2A2A33">
+            <button aria-pressed="true" style="height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #F4F4F5; color: #0E0E11; font: 600 12px Inter, sans-serif; cursor: pointer">Delante</button>
+            <button aria-pressed="false" style="height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #C4C4CC; font: 500 12px Inter, sans-serif; cursor: pointer">Detrás</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #C4C4CC"><span>Ocupación</span><span>35 de 40 tomos</span></div>
+          <div style="height: 6px; border-radius: 6px; background: #26262E; overflow: hidden"><div style="width: 88%; height: 6px; background: {{accent}}"></div></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #1F1F26">
+          <span aria-hidden="true" style="width: 10px; height: 30px; border-radius: 2px; background: #8A4B4B"></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Berserk</span><span style="font-size: 12px; color: #A1A1AA">Tomos 1–24 · el 23 resaltado</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #1F1F26">
+          <span aria-hidden="true" style="width: 10px; height: 30px; border-radius: 2px; background: #4E8A62"></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Vagabond</span><span style="font-size: 12px; color: #A1A1AA">Tomos 1–11</span></div>
+        </div>
+        <button style="height: 44px; border-radius: 12px; border: 1px solid #2A2A33; background: transparent; color: #F4F4F5; font: 500 14px Inter, sans-serif; cursor: pointer">Mover tomos a esta balda</button>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB224","options":["#FFB224","#FF7A59","#7C9CFF","#3DD68C"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB224';
+    const layout = [
+      [['#4A6FA5', 14], ['#B5673E', 8], ['#7A5BA6', 8]],
+      [['#8A4B4B', 24], ['#4E8A62', 11]],
+      [['#3F6E8C', 18], ['#9A7A3A', 12], ['#5C5C70', 4]],
+      [['#A04848', 9], ['#3D7F7A', 16], ['#6E6E2E', 6]]
+    ];
+    const heights = [96, 100, 94, 98, 102, 95];
+    const shelves = layout.map((groups, si) => {
+      const spines = [];
+      let total = 0;
+      groups.forEach(([c, count], gi) => {
+        for (let i = 0; i < count; i++) {
+          const hit = si === 1 && gi === 0 && i === 22;
+          spines.push({
+            c: hit ? accent : c,
+            h: heights.at((i + gi) % heights.length) - (gi % 2) * 6,
+            gap: i === 0 && gi > 0 ? 8 : 0,
+            ring: hit ? '0 0 0 2px ' + accent + ', 0 0 14px ' + accent : 'none'
+          });
+        }
+        total += count;
+      });
+      const active = si === 1;
+      return {
+        n: si + 1, spines, count: total + ' tomos',
+        border: active ? '1.5px solid ' + accent : '1px solid transparent',
+        bg: active ? 'rgba(255,178,36,0.06)' : 'transparent',
+        labelInk: active ? accent : '#A1A1AA'
+      };
+    });
+    return { accent, shelves };
+  }
+}
+</script>
+</body>
+</html>

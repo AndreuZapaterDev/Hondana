@@ -1,0 +1,18 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Supabase local. Referencia: https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "hondana",
+  "api": { "enabled": true, "port": 54321 },
+  "db": { "port": 54322, "major_version": 17 },
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "analytics": { "enabled": false },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:5173",
+    "additional_redirect_urls": ["http://127.0.0.1:5173"],
+    // Sin registro público: el único usuario se crea desde el servidor.
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "email": { "enabled": true }
+  }
+}
