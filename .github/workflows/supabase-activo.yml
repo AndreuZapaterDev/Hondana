@@ -1,0 +1,26 @@
+name: Mantener Supabase activo
+
+# El plan gratuito pausa los proyectos con poca actividad en la base de datos durante 7 días.
+on:
+  schedule:
+    - cron: '17 7 * * *' # cada día a las 07:17 UTC
+  workflow_dispatch: # botón "Run workflow" para probarla a mano
+
+permissions: {}
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Los dos son públicos: van dentro de la app que descarga cualquier navegador.
+      SUPABASE_URL: https://ugndcwlezjbzjyehwhqn.supabase.co
+      SUPABASE_KEY: sb_publishable_q9q5RD_Y0dG30xXylfEwuA_37Fp_voA
+    steps:
+      - name: Consultar la base de datos
+        run: |
+          for intento in 1 2 3; do
+            curl --fail-with-body -sS --retry 2 --max-time 30 -H "apikey: $SUPABASE_KEY" "$SUPABASE_URL/rest/v1/rpc/latido"
+            echo
+            sleep 5
+          done

@@ -158,7 +158,7 @@ Supabase local usa claves de ejemplo iguales en todas las instalaciones y sus pu
 ## Pendiente
 
 - Publicar y probar la instalación en el móvil (cierra la fase 0).
-- Tarea programada que evita la pausa de Supabase (necesita el proyecto en la nube y GitHub).
+- La tarea que evita la pausa de Supabase está en `.github/workflows/supabase-activo.yml`. Necesita la función de `supabase/migrations/20261204020000_latido.sql` en la nube. Se prueba en GitHub, en **Actions → Mantener Supabase activo → Run workflow**. GitHub desactiva las tareas programadas de un repositorio público tras 60 días sin cambios; se reactivan desde esa misma pantalla.
 - Al conectar la nube: aplicar las migraciones y desplegar las dos funciones.
 - Sin hacer todavía: foto de estantería, tema claro y reordenar lomos arrastrando.
 - Probar el reconocimiento con portadas reales (hace falta la clave).

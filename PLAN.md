@@ -179,7 +179,7 @@ Toda la app cabe en planes gratuitos y en ninguno de ellos se añade tarjeta, as
 
 **Cuidados para no quedarse sin servicio:**
 
-- **Pausa de Supabase:** usar la app ya genera actividad. Además, un GitHub Action gratuito hará una consulta pequeña cada 3 días. Si aun así se pausa, se reactiva desde el panel de Supabase, y mientras tanto la copia local del móvil sigue funcionando.
+- **Pausa de Supabase:** usar la app ya genera actividad. Además, un GitHub Action gratuito hace una consulta pequeña cada día. Si aun así se pausa, se reactiva desde el panel de Supabase, y mientras tanto la copia local del móvil sigue funcionando.
 - **Fotos:** guardar solo una miniatura de unos 400 px (unos 40 KB). Así 1 GB da para más de 20.000 portadas. Si Google Books tiene la portada, se guarda su enlace en vez de la foto.
 - **Privacidad de Gemini gratis:** Google solo garantiza que no usa los datos para mejorar sus productos en el plan de pago, así que en el gratuito puede usarlos. Por eso solo se envían fotos de portadas, nunca datos personales.
 - **Cuota de IA agotada:** se muestra un aviso, se ofrece entrada manual o el escaneo del ISBN, y opcionalmente se prueba con Workers AI.
