@@ -30,7 +30,7 @@ export function planSave(data: Collection, proposal: Proposal, confirmed: Confir
     jp_total: work?.jp_total ?? null,
     publication: work?.finished ? 'finished' : 'ongoing',
     anilist_id: work?.anilist_id ?? null,
-    cover_url: null,
+    cover_url: work?.cover_url ?? null,
     notes: null,
     color: COLORS[data.series.length % COLORS.length],
     created_at: now,

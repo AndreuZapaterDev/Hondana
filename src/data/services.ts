@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { CoverResult } from '../../supabase/functions/_shared/cover'
-import type { Lookup } from '../../supabase/functions/_shared/lookup'
+import { findWork, type Lookup, type Work } from '../../supabase/functions/_shared/lookup'
 import type { ShelfResult } from '../../supabase/functions/_shared/shelf'
 import { shrinkImage } from '../lib/image'
 import { type Photos, supabasePhotos } from './photos'
@@ -10,6 +10,10 @@ export interface Services {
   lookup(isbn: string): Promise<Lookup>
   recognize(image: Blob, series: string[]): Promise<CoverResult>
   recognizeShelf(image: Blob, series: string[]): Promise<ShelfResult>
+  /** Datos de la obra en AniList. Va directo desde el navegador: no necesita clave. */
+  work(title: string): Promise<Work | null>
+  /** Espera entre dos consultas seguidas, para no pasar su límite. */
+  workPause: number
   shrink(photo: Blob, side: number): Promise<Blob>
   photos: Photos
 }
@@ -43,6 +47,8 @@ export function supabaseServices(client: SupabaseClient): Services {
       if (typeof data?.status !== 'string') throw new Error('Respuesta inesperada')
       return data as ShelfResult
     },
+    work: (title) => findWork((...args) => fetch(...args), title),
+    workPause: 2500,
     shrink: shrinkImage,
     photos: supabasePhotos(client),
   }

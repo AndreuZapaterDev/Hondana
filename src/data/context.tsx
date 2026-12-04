@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { type Collection, emptyCollection, type TableName } from '../domain/types'
+import { useEnrich } from './enrich'
 import type { Services } from './services'
 import type { Store } from './store'
 
@@ -35,6 +36,8 @@ function useProvider(store: Store, services: Services, hasSession: boolean) {
       document.removeEventListener('visibilitychange', again)
     }
   }, [sync, hasSession])
+
+  useEnrich(store, services, synced, data?.series)
 
   const notify = useCallback((next: Toast) => {
     clearTimeout(timer.current)

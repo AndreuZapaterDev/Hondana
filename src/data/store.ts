@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import { type Collection, TABLES, type TableName } from '../domain/types'
+import { type Collection, type Series, TABLES, type TableName } from '../domain/types'
 import type { Remote } from './remote'
 
 /** Copia local en IndexedDB. Se lee siempre de ella; se escribe primero en el servidor. */
@@ -61,6 +61,15 @@ export function createStore(remote: Remote, name = 'hondana') {
         if (ids.length === 0) return
         await remote.remove(t, ids)
         await db.transaction('rw', all(), () => removeLocal(t, ids))
+      }),
+    /** Cambia una serie solo si todavía existe: una consulta lenta no debe revivir algo borrado. */
+    patchSeries: (id: string, change: (series: Series) => Series) =>
+      serial(async () => {
+        const current = (await table('series').get(id)) as Series | undefined
+        if (!current) return
+        const next = change(current)
+        await remote.upsert('series', [next])
+        await table('series').put(next)
       }),
     replaceAll: (data: Collection) =>
       serial(async () => {

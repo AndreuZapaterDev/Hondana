@@ -61,7 +61,7 @@ describe('consulta por ISBN', () => {
     expect(await lookupIsbn(ISBN, fetcher)).toEqual({
       isbn: ISBN, found: true, unavailable: false, title: 'Death Note 1', series: 'Death Note', number: 1, format: null,
       publisher: 'Norma', cover_url: 'https://covers.openlibrary.org/b/id/1-M.jpg',
-      work: { anilist_id: 30021, author: 'Tsugumi Ooba', jp_total: 12, finished: true },
+      work: { anilist_id: 30021, author: 'Tsugumi Ooba', jp_total: 12, finished: true, cover_url: null },
     })
   })
 

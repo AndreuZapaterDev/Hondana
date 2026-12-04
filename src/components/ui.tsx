@@ -103,7 +103,10 @@ function usePhoto(ref: string | null | undefined) {
 
 /** Foto de portada o, si no hay, un bloque del color de la serie. */
 export function Cover(props: { series: Series; number?: number | null; url?: string | null; className?: string }) {
-  const url = usePhoto(props.url ?? (props.number == null ? props.series.cover_url : null))
+  const found = usePhoto(props.url ?? (props.number == null ? props.series.cover_url : null))
+  /** Un enlace externo puede no cargar (sin conexión): entonces se ve el bloque de color. */
+  const [broken, setBroken] = useState<string>()
+  const url = found === broken ? undefined : found
   return (
     <div
       aria-hidden="true"
@@ -111,7 +114,7 @@ export function Cover(props: { series: Series; number?: number | null; url?: str
       style={{ background: `color-mix(in srgb, ${props.series.color} 55%, var(--color-bg))` }}
     >
       {url ? (
-        <img src={url} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+        <img src={url} alt="" loading="lazy" onError={() => setBroken(url)} className="absolute inset-0 size-full object-cover" />
       ) : (
         <>
           <span className="line-clamp-3 font-title text-[10px] font-bold tracking-wider break-words uppercase">{props.series.title}</span>

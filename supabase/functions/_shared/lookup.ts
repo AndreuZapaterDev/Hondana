@@ -5,6 +5,7 @@ export interface Work {
   author: string | null
   jp_total: number | null
   finished: boolean
+  cover_url?: string | null
 }
 
 export interface Lookup {
@@ -102,9 +103,9 @@ async function googleBooks(fetcher: typeof fetch, isbn: string, key?: string): P
 }
 
 /** Datos de la serie. Solo se aceptan si el título coincide exactamente. */
-async function anilist(fetcher: typeof fetch, series: string): Promise<Work | null> {
-  const query = `query ($search: String) { Page(perPage: 5) { media(search: $search, type: MANGA) {
-    id title { romaji english native } synonyms volumes status staff(perPage: 1, sort: RELEVANCE) { nodes { name { full } } } } } }`
+export async function findWork(fetcher: typeof fetch, series: string): Promise<Work | null> {
+  const query = `query ($search: String) { Page(perPage: 5) { media(search: $search, type: MANGA, format_not_in: [NOVEL]) {
+    id title { romaji english native } synonyms volumes status coverImage { large } staff(perPage: 1, sort: RELEVANCE) { nodes { name { full } } } } } }`
   const body = await json(fetcher, 'https://graphql.anilist.co', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -121,6 +122,7 @@ async function anilist(fetcher: typeof fetch, series: string): Promise<Work | nu
     author: media.staff?.nodes?.[0]?.name?.full ?? null,
     jp_total: media.volumes ?? null,
     finished: media.status === 'FINISHED',
+    cover_url: media.coverImage?.large ?? null,
   }
 }
 
@@ -147,6 +149,6 @@ export async function lookupIsbn(isbn: string, fetcher: typeof fetch, options: {
     format: best.format,
     publisher: publisher ? shortPublisher(publisher) : null,
     cover_url: books.find((b) => b.cover)?.cover ?? null,
-    work: await anilist(fetcher, best.series).catch(() => null),
+    work: await findWork(fetcher, best.series).catch(() => null),
   }
 }

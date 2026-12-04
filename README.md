@@ -107,6 +107,10 @@ GOOGLE_BOOKS_API_KEY=tu_clave
 
 Después, `docker compose down` y `docker compose up`. No actives ningún servicio de pago para conseguirla.
 
+## Datos de las series
+
+A las series sin autor, total japonés o portada se les piden a AniList desde el navegador, entren como entren. Solo se rellena lo vacío y solo si el título coincide exactamente; con títulos traducidos puede quedar sin completar (cambiar el título hace que se vuelva a preguntar).
+
 ## Probar la fase 1
 
 1. En **Estanterías**, crea una estantería con 2 baldas.
