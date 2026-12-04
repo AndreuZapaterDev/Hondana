@@ -1,4 +1,5 @@
 // Reconocimiento de la portada con Gemini. Solo se ejecuta en el servidor (y en las pruebas).
+import { askGemini, type GeminiFailure, type GeminiOptions } from './gemini.ts'
 import { toIsbn13 } from './isbn.ts'
 import { shortPublisher } from './lookup.ts'
 
@@ -12,12 +13,7 @@ export interface CoverRead {
   confianza: number
 }
 
-export type CoverResult =
-  | { status: 'ok'; cover: CoverRead }
-  | { status: 'quota' | 'no_key' | 'bad_key' | 'failed' }
-
-/** Modelo rápido y estable con plan gratuito. Se puede cambiar con GEMINI_MODEL. */
-const MODEL = 'gemini-3.5-flash-lite'
+export type CoverResult = { status: 'ok'; cover: CoverRead } | GeminiFailure
 
 const nullable = (type: string) => ({ type: [type, 'null'] })
 const SCHEMA = {
@@ -72,42 +68,7 @@ export function parseCover(text: string): CoverRead | null {
   }
 }
 
-export async function recognizeCover(
-  image: string,
-  series: string[],
-  fetcher: typeof fetch,
-  options: { key?: string; model?: string },
-): Promise<CoverResult> {
-  if (!options.key) return { status: 'no_key' }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${options.model || MODEL}:generateContent`
-  const body = JSON.stringify({
-    contents: [{ parts: [{ inlineData: { mimeType: 'image/jpeg', data: image } }, { text: prompt(series) }] }],
-    generationConfig: { responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } },
-  })
-
-  // Un intento y un reintento.
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const response = await fetcher(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': options.key },
-        body,
-        signal: AbortSignal.timeout(12000),
-      })
-      if (!response.ok) {
-        const detail = await response.text()
-        console.error('Gemini', response.status, detail.slice(0, 500))
-        if (response.status === 429) return { status: 'quota' }
-        if (response.status === 401 || response.status === 403 || detail.includes('API_KEY_INVALID')) return { status: 'bad_key' }
-        continue
-      }
-      const data = await response.json()
-      const parts: Array<{ text?: string; thought?: boolean }> = data.candidates?.[0]?.content?.parts ?? []
-      const cover = parseCover(parts.filter((p) => !p.thought).map((p) => p.text ?? '').join(''))
-      if (cover) return { status: 'ok', cover }
-    } catch (error) {
-      console.error('Gemini', error)
-    }
-  }
-  return { status: 'failed' }
+export async function recognizeCover(image: string, series: string[], fetcher: typeof fetch, options: GeminiOptions): Promise<CoverResult> {
+  const result = await askGemini({ image, prompt: prompt(series), schema: SCHEMA, parse: parseCover, timeoutMs: 12_000 }, fetcher, options)
+  return result.status === 'ok' ? { status: 'ok', cover: result.value } : result
 }

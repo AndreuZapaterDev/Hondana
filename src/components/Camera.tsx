@@ -6,9 +6,9 @@ import { toIsbn13 } from '../../supabase/functions/_shared/isbn'
 /** Tiempo sin ver un código para volver a aceptarlo. */
 const FORGET_MS = 1500
 
-export type ScanMode = 'isbn' | 'cover'
+export type ScanMode = 'isbn' | 'cover' | 'shelf'
 
-/** Cámara en directo: en modo ISBN avisa de cada código; en modo portada hace la foto. */
+/** Cámara en directo: en modo ISBN avisa de cada código; en los otros hace la foto. */
 export function Camera(props: {
   mode: ScanMode
   paused: boolean
@@ -40,7 +40,7 @@ export function Camera(props: {
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false,
         })
       } catch {
@@ -102,7 +102,8 @@ export function Camera(props: {
     canvas.toBlob((blob) => blob && props.onPhoto(blob), 'image/jpeg', 0.9)
   }
 
-  const cover = props.mode === 'cover'
+  const photo = props.mode !== 'isbn'
+  const frame = { isbn: 'h-44 w-4/5 max-w-sm', cover: 'aspect-[2/3] h-full max-h-96', shelf: 'h-full max-h-72 w-[92%]' }[props.mode]
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -112,17 +113,17 @@ export function Camera(props: {
         <>
           <video ref={video} muted playsInline aria-label="Cámara" className="absolute inset-0 size-full object-cover" />
           <div className="relative flex min-h-0 flex-1 items-center justify-center py-3">
-            <div aria-hidden="true" className={`relative rounded-2xl shadow-[0_0_0_100vmax_rgba(5,5,7,0.55)] ${cover ? 'aspect-[2/3] h-full max-h-96' : 'h-44 w-4/5 max-w-sm'}`}>
+            <div aria-hidden="true" className={`relative rounded-2xl shadow-[0_0_0_100vmax_rgba(5,5,7,0.55)] ${frame}`}>
               {['top-0 left-0 rounded-tl-2xl border-t-4 border-l-4', 'top-0 right-0 rounded-tr-2xl border-t-4 border-r-4', 'bottom-0 left-0 rounded-bl-2xl border-b-4 border-l-4', 'right-0 bottom-0 rounded-br-2xl border-r-4 border-b-4'].map((corner) => (
                 <span key={corner} className={`absolute size-10 border-accent ${corner}`} />
               ))}
-              {!cover && <div className="absolute inset-x-4 top-1/2 h-0.5 bg-accent" />}
+              {!photo && <div className="absolute inset-x-4 top-1/2 h-0.5 bg-accent" />}
             </div>
           </div>
           <div className="relative flex flex-col items-center gap-1 px-6 pb-2 text-center text-sm">
-            {cover ? (
+            {photo ? (
               <>
-                <p>Encuadra la portada entera</p>
+                <p>{props.mode === 'cover' ? 'Encuadra la portada entera' : 'Encuadra una balda, de frente y con buena luz'}</p>
                 <button type="button" disabled={!ready || props.paused} onClick={shoot} className="btn-primary min-h-12 px-8">Hacer foto</button>
               </>
             ) : (

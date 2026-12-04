@@ -3,14 +3,17 @@ import { type ChangeEvent, type FormEvent, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { toIsbn13 } from '../../supabase/functions/_shared/isbn'
 import type { CoverResult } from '../../supabase/functions/_shared/cover'
+import type { ShelfResult } from '../../supabase/functions/_shared/shelf'
 import { Camera, type ScanMode } from '../components/Camera'
 import { ConfirmSheet } from '../components/ConfirmSheet'
 import { PlacePicker } from '../components/fields'
+import { ShelfReview } from '../components/ShelfReview'
 import { Cover, Dialog, Field, Segmented } from '../components/ui'
 import { SAVE_ERROR, useCollection } from '../data/context'
 import { isOwned, locationLabel } from '../domain/collection'
 import { findByIsbn, propose, proposeFromCover, type Proposal } from '../domain/scan'
 import { type Confirmed, type Place, planSave } from '../domain/scanSave'
+import { planShelf, type ShelfRow, shelfRows } from '../domain/shelf'
 import type { Series, Volume } from '../domain/types'
 import { decoder } from '../lib/barcode'
 import { count } from '../lib/format'
@@ -28,6 +31,7 @@ type Step =
   | { kind: 'scanning' }
   | { kind: 'looking'; isbn: string }
   | { kind: 'analyzing' }
+  | { kind: 'shelf'; rows: ShelfRow[] }
   | { kind: 'owned'; volumeId: string; isbn: string | null }
   | { kind: 'confirm'; proposal: Proposal; notice: string | null; photo?: { blob: Blob; seconds: string | null }; offerCover?: boolean }
 
@@ -38,10 +42,19 @@ const COVER_ERRORS: Record<Exclude<CoverResult['status'], 'ok'>, string> = {
   failed: 'No se ha podido reconocer la portada. Rellena los datos a mano.',
 }
 
+const SHELF_ERRORS: Record<Exclude<ShelfResult['status'], 'ok'>, string> = {
+  quota: 'Se ha agotado la cuota gratuita de la IA. Prueba más tarde o escanea los ISBN.',
+  no_key: 'Falta la clave de Gemini en el servidor (mira el README).',
+  bad_key: 'Gemini ha rechazado la clave: revísala.',
+  failed: 'No se ha podido reconocer la estantería. Prueba con otra foto.',
+}
+
+/** Lo último añadido: un tomo, o todos los de una foto de estantería. */
 interface Added {
+  count: number
   series: Series
   volume: Volume
-  publisher: string
+  detail: string
   undo: () => Promise<void>
 }
 
@@ -62,6 +75,7 @@ export function Escanear() {
   // Si la balda recordada ya no existe, se guarda sin ubicar.
   const place: Place = data.boards.some((b) => b.id === chosen.board_id) ? chosen : { board_id: null, shelf_row: 'front' }
   const last = added.at(-1)
+  const total = added.reduce((sum, entry) => sum + entry.count, 0)
 
   function cancel() {
     request.current++
@@ -166,9 +180,10 @@ export function Escanear() {
     setAdded((list) => [
       ...list,
       {
+        count: 1,
         series: plan.series,
         volume,
-        publisher: confirmed.publisher,
+        detail: confirmed.publisher,
         undo: async () => {
           if (plan.previous) await store.save('volumes', [plan.previous])
           else await store.remove('volumes', [volume.id])
@@ -179,6 +194,61 @@ export function Escanear() {
       },
     ])
     setPending(null)
+    setStep({ kind: 'scanning' })
+  }
+
+  async function analyzeShelf(blob: Blob) {
+    const id = ++request.current
+    setError('')
+    setStep({ kind: 'analyzing' })
+    let result: ShelfResult
+    try {
+      const { series } = await store.read()
+      // Más grande que una portada: si no, los números de los lomos no se leen.
+      result = await services.recognizeShelf(await services.shrink(blob, 2048), series.map((s) => s.title))
+    } catch {
+      result = { status: 'failed' }
+    }
+    const local = await store.read()
+    if (id !== request.current) return
+
+    const problem =
+      result.status !== 'ok' ? SHELF_ERRORS[result.status] : result.spines.length === 0 ? 'No he reconocido ningún lomo. Acércate o busca más luz.' : null
+    if (problem !== null || result.status !== 'ok') {
+      setError(problem!)
+      return setStep({ kind: 'scanning' })
+    }
+    setStep({ kind: 'shelf', rows: shelfRows(local, result.spines) })
+  }
+
+  async function saveShelf(rows: ShelfRow[]) {
+    const local = await store.read()
+    const plan = planShelf(local, rows, place)
+    // En este orden: cada tomo necesita su edición, y cada edición su serie.
+    await store.save('series', plan.series)
+    await store.save('editions', plan.editions)
+    await store.save('volumes', plan.volumes)
+
+    const volume = plan.volumes.at(-1)
+    if (volume) {
+      const editionId = volume.edition_id
+      const edition = [...local.editions, ...plan.editions].find((e) => e.id === editionId)!
+      setAdded((list) => [
+        ...list,
+        {
+          count: plan.volumes.length,
+          series: [...local.series, ...plan.series].find((s) => s.id === edition.series_id)!,
+          volume,
+          detail: plan.volumes.length > 1 ? `${plan.volumes.length} de la estantería` : (edition.publisher ?? ''),
+          undo: async () => {
+            await store.save('volumes', plan.previous)
+            await store.remove('volumes', plan.added)
+            await store.remove('editions', plan.editions.map((e) => e.id))
+            await store.remove('series', plan.series.map((s) => s.id))
+          },
+        },
+      ])
+    }
     setStep({ kind: 'scanning' })
   }
 
@@ -218,6 +288,7 @@ export function Escanear() {
     if (!file) return
     setError('')
     if (mode === 'cover') return void analyze(file)
+    if (mode === 'shelf') return void analyzeShelf(file)
     try {
       const read = await decoder()
       const code = await read(await createImageBitmap(file))
@@ -239,10 +310,10 @@ export function Escanear() {
           <X aria-hidden="true" size={22} />
         </Link>
         <h1 className="sr-only">Escanear</h1>
-        <div className="w-52">
-          <Segmented label="Modo" value={mode} onChange={(next) => changeMode(next)} options={[['isbn', 'ISBN'], ['cover', 'Portada']]} />
+        <div className="ml-3 min-w-0 max-w-72 flex-1">
+          <Segmented label="Modo" value={mode} onChange={(next) => changeMode(next)} options={[['isbn', 'ISBN'], ['cover', 'Portada'], ['shelf', 'Estante']]} />
         </div>
-        <span className="size-12" />
+        <span className="w-0 wide:w-12" />
       </header>
 
       {!loading && (
@@ -250,7 +321,7 @@ export function Escanear() {
           mode={mode}
           paused={step.kind !== 'scanning' || dialog !== null}
           onIsbn={(isbn) => void scanned(isbn)}
-          onPhoto={(blob) => void analyze(blob)}
+          onPhoto={(blob) => void (mode === 'shelf' ? analyzeShelf(blob) : analyze(blob))}
           onCoverMode={() => changeMode('cover')}
         />
       )}
@@ -259,7 +330,7 @@ export function Escanear() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs tracking-wider text-muted uppercase">Modo ráfaga</p>
-            <p className="font-title text-xl font-bold">{count(added.length, 'tomo añadido', 'tomos añadidos')}</p>
+            <p className="font-title text-xl font-bold">{count(total, 'tomo añadido', 'tomos añadidos')}</p>
           </div>
           <Link to="/" className="btn-primary min-h-12 rounded-xl text-sm">Terminar</Link>
         </div>
@@ -273,7 +344,7 @@ export function Escanear() {
             <Cover series={last.series} number={last.volume.number} url={last.volume.cover_url} className="w-11 shrink-0" />
             <p className="min-w-0 flex-1 text-sm">
               <strong>{last.series.title} · Tomo {last.volume.number}</strong>
-              <span className="block text-muted">{[last.publisher, 'recién añadido'].filter(Boolean).join(' · ')}</span>
+              <span className="block text-muted">{[last.detail, 'recién añadido'].filter(Boolean).join(' · ')}</span>
             </p>
             <button type="button" className="btn-secondary shrink-0" onClick={() => void undo()}>Deshacer</button>
           </div>
@@ -281,7 +352,7 @@ export function Escanear() {
         {pending && <p className="text-center text-sm text-soft">{`Se guardará con el ISBN ${pending}`}</p>}
         {(step.kind === 'looking' || step.kind === 'analyzing') && (
           <div className="flex items-center justify-center gap-3">
-            <p role="status" className="text-sm text-soft">{step.kind === 'looking' ? `Buscando ${step.isbn}…` : 'Analizando la portada…'}</p>
+            <p role="status" className="text-sm text-soft">{step.kind === 'looking' ? `Buscando ${step.isbn}…` : mode === 'shelf' ? 'Analizando la estantería…' : 'Analizando la portada…'}</p>
             <button type="button" className="btn-secondary" onClick={cancel}>Cancelar</button>
           </div>
         )}
@@ -342,6 +413,10 @@ export function Escanear() {
             )}
           </div>
         </div>
+      )}
+
+      {step.kind === 'shelf' && (
+        <ShelfReview detected={step.rows} place={place} onSave={saveShelf} onCancel={() => setStep({ kind: 'scanning' })} />
       )}
 
       {step.kind === 'confirm' && (

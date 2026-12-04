@@ -2,7 +2,7 @@
 
 App personal para gestionar mi colección de manga. El plan completo está en `PLAN.md`.
 
-**Estado:** fase 3 (reconocimiento de portada y modo ráfaga) lista en local. Falta la clave de Gemini para probarla con portadas reales. De la fase 0 falta conectar Supabase en la nube y publicar.
+**Estado:** fase 4 (foto de estantería) lista en local. La app está publicada en https://hondana-zetta.vercel.app. Falta subir la función nueva y probar la IA con fotos reales (fases 3 y 4).
 
 ## Arrancar
 
@@ -23,6 +23,28 @@ Para entrar, pulsa **¿No tienes cuenta? Crea una** y usa cualquier email con un
 En el ordenador funciona tal cual. Para usarlo desde el móvil antes de publicar, sigue "Probar en el móvil Android".
 
 Para apagarlo: `Ctrl+C` o `docker compose down`. Los datos locales se conservan.
+
+## Probar la fase 4
+
+Necesita la misma clave de Gemini que la fase 3.
+
+1. En **Estanterías**, crea la estantería y sus baldas si no las tienes.
+2. En **Escanear**, elige **Estante** y, en "Guardando en…", la balda que vas a fotografiar.
+3. Haz una foto de una balda, de frente, con buena luz y sin reflejos. Si los números salen pequeños, usa **Subir foto** con una foto de la cámara del móvil, que tiene más detalle, o fotografía media balda cada vez.
+4. Revisa la lista. Salen marcados solo los tomos seguros que no tienes; los dudosos van en ámbar y los que ya tienes aparecen con su ubicación.
+5. Corrige lo que haga falta, marca y pulsa **Guardar**. **Deshacer** quita todos los de esa foto.
+
+El plan pide que, en una balda de unos 15 tomos, detecte la mayoría y marque los dudosos.
+
+La foto se reduce a 2048 px antes de enviarla. Se manda a Google junto con los nombres de tus series y no se guarda en la app.
+
+### Subir las funciones a la nube
+
+Vercel publica la app, pero **no** las funciones. Con `SUPABASE_ACCESS_TOKEN` en `.env.production.local`:
+
+```sh
+docker compose run --rm --no-deps --env-from-file .env.production.local supabase supabase functions deploy reconocer-estanteria --use-api --remote=ugndcwlezjbzjyehwhqn --yes
+```
 
 ## Probar la fase 3
 

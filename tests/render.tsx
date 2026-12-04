@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { render } from '@testing-library/react'
 import type { CoverResult } from '../supabase/functions/_shared/cover'
+import type { ShelfResult } from '../supabase/functions/_shared/shelf'
 import type { Lookup } from '../supabase/functions/_shared/lookup'
 import { App } from '../src/App'
 import { createStore } from '../src/data/store'
@@ -18,6 +19,7 @@ type Options = {
   lookup?: (isbn: string) => Promise<Lookup>
   recognize?: (image: Blob, series: string[]) => Promise<CoverResult>
   upload?: (photo: Blob) => Promise<string>
+  recognizeShelf?: (image: Blob, series: string[]) => Promise<ShelfResult>
 }
 
 export function renderApp(options: Options = {}) {
@@ -32,6 +34,7 @@ export function renderApp(options: Options = {}) {
   const services = {
     lookup,
     recognize: options.recognize ?? (() => Promise.reject(new Error('sin IA en esta prueba'))),
+    recognizeShelf: options.recognizeShelf ?? (() => Promise.reject(new Error('sin IA en esta prueba'))),
     shrink: async (photo: Blob, side: number) => {
       sizes.push(side)
       return photo

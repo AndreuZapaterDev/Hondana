@@ -29,7 +29,7 @@ function root() {
     )
   }
   // Las funciones del servidor esperan a servicios externos, que a veces son lentos; se pueden cancelar.
-  const limit = (url: string) => (url.includes('/functions/v1/') ? 30_000 : 15_000)
+  const limit = (url: string) => (url.includes('/reconocer-estanteria') ? 60_000 : url.includes('/functions/v1/') ? 30_000 : 15_000)
   const client = createClient(config.url, config.key, { global: { fetch: withTimeout((...args) => fetch(...args), limit) } })
   return <App auth={asAuthClient(client)} store={createStore(supabaseRemote(client))} services={supabaseServices(client)} />
 }

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { CoverResult } from '../../supabase/functions/_shared/cover'
 import type { Lookup } from '../../supabase/functions/_shared/lookup'
+import type { ShelfResult } from '../../supabase/functions/_shared/shelf'
 import { shrinkImage } from '../lib/image'
 import { type Photos, supabasePhotos } from './photos'
 
@@ -8,6 +9,7 @@ import { type Photos, supabasePhotos } from './photos'
 export interface Services {
   lookup(isbn: string): Promise<Lookup>
   recognize(image: Blob, series: string[]): Promise<CoverResult>
+  recognizeShelf(image: Blob, series: string[]): Promise<ShelfResult>
   shrink(photo: Blob, side: number): Promise<Blob>
   photos: Photos
 }
@@ -35,6 +37,11 @@ export function supabaseServices(client: SupabaseClient): Services {
       const data = await call('reconocer-portada', { image: await base64(image), series })
       if (typeof data?.status !== 'string') throw new Error('Respuesta inesperada')
       return data as CoverResult
+    },
+    async recognizeShelf(image, series) {
+      const data = await call('reconocer-estanteria', { image: await base64(image), series })
+      if (typeof data?.status !== 'string') throw new Error('Respuesta inesperada')
+      return data as ShelfResult
     },
     shrink: shrinkImage,
     photos: supabasePhotos(client),

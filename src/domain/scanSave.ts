@@ -52,7 +52,7 @@ export function planSave(data: Collection, proposal: Proposal, confirmed: Confir
     edition_id: edition.id,
     number: confirmed.number,
     special_label: null,
-    isbn: proposal.isbn,
+    isbn: proposal.isbn ?? previous?.isbn ?? null,
     cover_url: proposal.coverUrl ?? previous?.cover_url ?? null,
     status: confirmed.status,
     read: confirmed.read,

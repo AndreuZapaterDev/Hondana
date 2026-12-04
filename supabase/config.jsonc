@@ -17,5 +17,5 @@
     "email": { "enable_signup": true, "enable_confirmations": false }
   },
   // La función comprueba ella misma que quien llama ha entrado.
-  "functions": { "buscar-isbn": { "verify_jwt": false }, "reconocer-portada": { "verify_jwt": false } }
+  "functions": { "buscar-isbn": { "verify_jwt": false }, "reconocer-portada": { "verify_jwt": false }, "reconocer-estanteria": { "verify_jwt": false } }
 }
